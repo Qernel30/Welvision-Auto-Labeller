@@ -44,8 +44,10 @@ class YOLOLabelerApp(tk.Tk):
         self.geometry(APP_GEOMETRY)
         self.configure(bg=APP_BG_COLOR)
         
-        # Center window on screen
-        self.center_window()
+        # Maximize window and bring to front
+        self.state('zoomed')  # Maximize window on Windows
+        self.lift()  # Bring window to front
+        self.focus_force()  # Force focus on the window
         
         # Initialize variables
         self.db_manager = DatabaseManager()
@@ -91,8 +93,9 @@ class YOLOLabelerApp(tk.Tk):
         # Initialize database
         self.initialize_database()
         
-        # Create main scrollable frame
-        self.create_scrollable_interface()
+        # Create main frame (no scrolling)
+        self.scrollable_frame = tk.Frame(self, bg=APP_BG_COLOR)
+        self.scrollable_frame.pack(fill=tk.BOTH, expand=True)
         
         # Create GUI
         self.create_widgets()
@@ -357,41 +360,14 @@ class YOLOLabelerApp(tk.Tk):
         self.geometry(f"{app_width}x{app_height}+{x}+{y}")
     
     def create_scrollable_interface(self):
-        """Create scrollable main interface"""
-        # Create main canvas and scrollbar
-        self.main_canvas = tk.Canvas(self, bg=APP_BG_COLOR, highlightthickness=0)
-        self.scrollbar = ttk.Scrollbar(self, orient="vertical", command=self.main_canvas.yview)
-        self.scrollable_frame = tk.Frame(self.main_canvas, bg=APP_BG_COLOR)
-        
-        # Configure scrolling
-        self.scrollable_frame.bind(
-            "<Configure>",
-            lambda e: self.main_canvas.configure(scrollregion=self.main_canvas.bbox("all"))
-        )
-        
-        self.main_canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw")
-        self.main_canvas.configure(yscrollcommand=self.scrollbar.set)
-        
-        # Pack scrollable components
-        self.main_canvas.pack(side="left", fill="both", expand=True)
-        self.scrollbar.pack(side="right", fill="y")
-        
-        # Bind mouse wheel to canvas
-        self.bind_mousewheel()
+        """Create scrollable main interface - DISABLED FOR NO SCROLLING"""
+        # Scrolling disabled - using simple frame instead
+        pass
     
     def bind_mousewheel(self):
-        """Bind mouse wheel events for scrolling"""
-        def _on_mousewheel(event):
-            self.main_canvas.yview_scroll(int(-1*(event.delta/120)), "units")
-        
-        def _bind_to_mousewheel(event):
-            self.main_canvas.bind_all("<MouseWheel>", _on_mousewheel)
-        
-        def _unbind_from_mousewheel(event):
-            self.main_canvas.unbind_all("<MouseWheel>")
-        
-        self.main_canvas.bind('<Enter>', _bind_to_mousewheel)
-        self.main_canvas.bind('<Leave>', _unbind_from_mousewheel)
+        """Bind mouse wheel events for scrolling - DISABLED FOR NO SCROLLING"""
+        # Scrolling disabled
+        pass
     
     def create_widgets(self):
         """Create and arrange all GUI widgets"""
@@ -419,9 +395,9 @@ class YOLOLabelerApp(tk.Tk):
         self.preview_frame = tk.Frame(self.notebook, bg=APP_BG_COLOR)
         self.notebook.add(self.preview_frame, text="Dataset Preview")
         
-        # Tab 3: Roboflow Management
+        # Tab 3: Roboflow Management (HIDDEN)
         self.roboflow_frame = tk.Frame(self.notebook, bg=APP_BG_COLOR)
-        self.notebook.add(self.roboflow_frame, text="Roboflow Projects")
+        # self.notebook.add(self.roboflow_frame, text="Roboflow Projects")  # Hidden - uncomment to show
         
         # Setup labeling tab (original functionality)
         self.setup_labeling_tab()
@@ -459,7 +435,7 @@ class YOLOLabelerApp(tk.Tk):
         # Create sections in middle panel (Upload & Actions)
         self.create_upload_section(self.middle_panel)
         self.create_action_section(self.middle_panel)
-        self.create_status_panel(self.middle_panel)
+        self.create_status_panel(self.middle_panel)  # Status Panel removed
         
         # Create image preview in right panel
         self.create_image_preview_panel(self.right_panel)

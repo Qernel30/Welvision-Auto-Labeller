@@ -5,10 +5,13 @@ Modify these settings according to your environment
 
 # Database Configuration
 # IMPORTANT: Update the password field with your MySQL root password before running
+import os
+
+
 DATABASE_CONFIG = {
     'host': 'localhost',  # Change to your MySQL server IP if on another PC
     'user': 'root',
-    'password': '1469',  # ⚠️ ENTER YOUR MYSQL PASSWORD HERE
+    'password': 'root',  # ⚠️ ENTER YOUR MYSQL PASSWORD HERE
     'database': 'welvision_db',
     'port': 3306
 }
@@ -31,7 +34,7 @@ FILE_CONFIG = {
         ('TIFF files', '*.tiff *.tif'),
         ('All files', '*.*')
     ],
-    'dataset_base_path': r'c:\Users\raghu\OneDrive\Desktop\WELVISION DATA LABELLER\datasets',
+    'dataset_base_path': f'C:\\Users\\{os.getlogin()}\\Desktop\\Datasets',
     'max_preview_size': (800, 600)
 }
 
